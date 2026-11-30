@@ -175,6 +175,22 @@ h2{font-size:20px;margin-bottom:6px;font-weight:800;text-shadow:0 2px 4px rgba(0
 .msg.player{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+/* PHONE LAUNCHER redesign */
+.launcher{min-height:100%;display:flex;flex-direction:column;padding:18px 10px 22px;gap:22px;position:relative;color:#fff}
+.launcher-top{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 6px 0}
+.launcher-balance{font-size:12px;color:rgba(255,255,255,.72)}.launcher-balance strong{display:block;font-size:22px;color:#fff;margin-top:4px;letter-spacing:-.4px}
+.launcher-city{font-size:12px;text-align:right;color:rgba(255,255,255,.72)}.launcher-city strong{display:block;color:#fff;font-size:14px;margin-top:4px}
+.launcher-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px;padding:4px 2px}
+.launch-app{border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;cursor:pointer}
+.launch-icon{width:min(19vw,68px);height:min(19vw,68px);max-width:68px;max-height:68px;border-radius:19px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 18px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.12);transition:transform .15s}
+.launch-app:active .launch-icon{transform:scale(.92)}.launch-label{font-size:11px;text-align:center;line-height:1.2;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.4)}
+.launch-dots{display:flex;justify-content:center;gap:9px;margin-top:auto;padding:8px}.launch-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);border:0}.launch-dot.active{background:#fff;transform:scale(1.2)}
+.launch-dock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:13px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.12);border-radius:26px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.launch-dock .launch-icon{width:58px;height:58px;border-radius:17px}.launcher-page{display:none}.launcher-page.active{display:block;animation:launcherIn .22s ease-out}@keyframes launcherIn{from{opacity:.65;transform:translateX(8px)}to{opacity:1;transform:none}}
+body.launch-home .nav{display:none}body.launch-home #app{padding:0 12px 12px;gap:0}body.launch-home .status{height:36px;padding:0 18px;font-size:13px}
+body.launch-home #island{margin-top:4px}
+
 </style>
 </head>
 <body data-theme="dark" data-wall="0">
@@ -1701,24 +1717,16 @@ const xpProgress=Math.min(100,Math.round((player.xp-xpPrev)/(xpToNext-xpPrev)*10
 let c='<div class="page-content">';
 
 if(player.currentTab==='menu'){
-c+=`<div class="card" style="background:linear-gradient(135deg,rgba(88,166,255,0.8),rgba(163,113,247,0.8));color:#fff;border:none;backdrop-filter:blur(20px)">
-<h2>Привет, ${player.name}!</h2>
-<div style="font-size:26px;font-weight:900;margin-top:4px;text-shadow:0 2px 10px rgba(0,0,0,0.3)">${fmt(player.money)}</div>
-<div class="sub" style="color:rgba(255,255,255,0.9)">💵 ${fmtUsd(player.usd)} · 🪙 ${player.bet.toFixed(0)} BET</div>
-<div class="sub" style="color:rgba(255,255,255,0.9)">₿ 1 BTC = ${fmt(player.crypto.rate)} · у вас ${player.crypto.btc} BTC</div>
-<div class="sub" style="color:rgba(255,255,255,0.9);margin-top:6px">Уровень ${player.level} · XP ${player.xp}/${xpToNext}</div>
-<div class="progress" style="background:rgba(0,0,0,0.3)"><div class="progressBar" style="width:${xpProgress}%;background:#fff"></div></div>
-</div>
-<div class="card card2"><div class="row" style="justify-content:space-between;align-items:center">
-<div><div class="val">📍 ${player.city}</div><div class="sub">${CITIES[player.city].desc} · ${player.cars.length}/${maxSlots}</div></div>
-<button class="btn btn-sm" style="width:auto" onclick="switchTab('travel')">Сменить</button>
-</div></div>
-<div class="grid2">
-<button class="btn btn-warning" onclick="doSleep()">🛏️ Спать</button>
-<button class="btn" onclick="switchTab('quests')">📋 Задания</button>
-<button class="btn btn-neon" onclick="openSlot()" style="color:#fff">🎰 Рулетка</button>
-<button class="btn" onclick="switchTab('cases')" style="background:var(--danger)">🎁 Кейсы</button>
-</div>`;
+const launcherApps=[
+[{label:'АвтоBuy',icon:'🚘',tab:'shop',bg:'linear-gradient(145deg,#f7f7f7,#dfe7ee)',dark:false},{label:'Транспорт',icon:'📍',tab:'travel',bg:'linear-gradient(145deg,#fff,#e5e9f0)',dark:false},{label:'Гараж',icon:'🚗',tab:'garage',bg:'linear-gradient(145deg,#0c4968,#176c91)'},{label:'Банк',icon:'🏦',tab:'crypto',bg:'linear-gradient(145deg,#ff8a00,#ff5b16)'},{label:'Таксопарк',icon:'🚕',tab:'more',bg:'linear-gradient(145deg,#ffd02f,#ff9e00)',action:'taxi'},{label:'Аукцион',icon:'🔨',tab:'auction',bg:'linear-gradient(145deg,#8b38dc,#5320a9)'},{label:'Тюнинг',icon:'🛞',tab:'garage',bg:'linear-gradient(145deg,#242833,#11151c)'},{label:'Перелёты',icon:'✈️',tab:'travel',bg:'linear-gradient(145deg,#57b8ff,#1878d5)'},{label:'Контейнеры',icon:'📦',tab:'cases',bg:'linear-gradient(145deg,#26966c,#136344)'},{label:'Импорт',icon:'🚢',tab:'shop',bg:'linear-gradient(145deg,#0b8997,#07576a)'}],
+[{label:'Калькулятор',icon:'🧮',tab:'stats',bg:'linear-gradient(145deg,#353943,#181b22)'},{label:'Номера',icon:'🔢',tab:'garage',bg:'linear-gradient(145deg,#2879db,#11478e)'},{label:'Музыка',icon:'🎵',tab:'settings',bg:'linear-gradient(145deg,#f34a82,#b21d54)'},{label:'DetailBuy',icon:'🔧',tab:'garage',bg:'linear-gradient(145deg,#ff7138,#e04418)'},{label:'Недвижимость',icon:'🏠',tab:'realestate',bg:'linear-gradient(145deg,#157e68,#09503e)'},{label:'Крипта',icon:'₿',tab:'crypto',bg:'linear-gradient(145deg,#f4a623,#bd7000)'},{label:'MersGram',icon:'📸',tab:'mersgram',bg:'linear-gradient(145deg,#e94c91,#8b2874)'},{label:'MersTube',icon:'▶️',tab:'merstube',bg:'linear-gradient(145deg,#f14343,#a51c1c)'},{label:'Drive',icon:'🏎️',tab:'drive',bg:'linear-gradient(145deg,#ff7c20,#d34508)'},{label:'Задания',icon:'🏆',tab:'quests',bg:'linear-gradient(145deg,#f4bd36,#c88313)'}],
+[{label:'Статистика',icon:'📊',tab:'stats',bg:'linear-gradient(145deg,#3482d7,#24508e)'},{label:'Настройки',icon:'⚙️',tab:'settings',bg:'linear-gradient(145deg,#858c96,#505761)'},{label:'Блокнот',icon:'📝',tab:'more',bg:'linear-gradient(145deg,#b2d5ff,#5d94d4)'},{label:'Стройка',icon:'🏗️',tab:'realestate',bg:'linear-gradient(145deg,#f78a22,#d64b08)'},{label:'Сон',icon:'🌙',tab:'menu',bg:'linear-gradient(145deg,#e9edf2,#b9c7d7)',action:'sleep'},{label:'Часы',icon:'🕒',tab:'menu',bg:'linear-gradient(145deg,#fff,#d8dce2)'},{label:'Поддержка',icon:'❤️',tab:'more',bg:'linear-gradient(145deg,#e74663,#b31c42)'},{label:'Игры',icon:'🎮',tab:'games',bg:'linear-gradient(145deg,#7345d7,#39218c)'}]
+];
+c+=`<div class="launcher"><div class="launcher-top"><div class="launcher-balance">Баланс<strong>${fmt(player.money)}</strong><span>${fmtUsd(player.usd)} · ${player.bet.toFixed(0)} BET</span></div><div class="launcher-city">Город<strong>📍 ${player.city}</strong><span>Уровень ${player.level}</span></div></div><div id="launcherPages">`;
+launcherApps.forEach((page,pi)=>{c+=`<div class="launcher-page ${pi===0?'active':''}" data-launch-page="${pi}"><div class="launcher-grid">`;page.forEach(a=>{c+=`<button class="launch-app" onclick="${a.action==='sleep'?'doSleep()':a.action==='taxi'?'switchTab(\'more\')':`switchTab('${a.tab}')`}"><span class="launch-icon" style="background:${a.bg};${a.dark===false?'color:#234;':''}">${a.icon}</span><span class="launch-label">${a.label}</span></button>`});c+=`</div></div>`});
+c+=`</div><div class="launch-dots">${launcherApps.map((_,i)=>`<button class="launch-dot ${i===0?'active':''}" onclick="launcherPage(${i})" aria-label="Страница ${i+1}"></button>`).join('')}</div><div class="launch-dock">`;
+[{label:'Телефон',icon:'📞',tab:'more',bg:'linear-gradient(145deg,#55c765,#279b45)'},{label:'Сообщения',icon:'💬',tab:'mersgram',bg:'linear-gradient(145deg,#39d16a,#12a846)'},{label:'Камера',icon:'📷',tab:'drive',bg:'linear-gradient(145deg,#3b414b,#171b22)'},{label:'Браузер',icon:'🌐',tab:'more',bg:'linear-gradient(145deg,#46b9ee,#1685c9)'}].forEach(a=>{c+=`<button class="launch-app" onclick="switchTab('${a.tab}')"><span class="launch-icon" style="background:${a.bg}">${a.icon}</span></button>`});
+c+=`</div></div>`;
 }
 
 else if(player.currentTab==='shop'||player.currentTab==='bazar'){
@@ -1980,197 +1988,4 @@ c+=`<h3>🏠 Моё (${player.properties.length})</h3>`;
 player.properties.forEach(p=>{
 const t=PROPERTY_TYPES[p.type];
 const isHome=p.id===player.residenceId;
-c+=`<div class="card card2"><div class="row" style="justify-content:space-between"><div class="val">${t.emoji} ${t.name}</div>${isHome?'<span class="tag">🏠 Дом</span>':(p.rented?'<span class="tag" style="color:var(--success)">💰</span>':'<span class="tag">Свободно</span>')}</div><div class="sub">📍 ${p.city} · ${t.rent>0?fmt(t.rent)+'/день':'—'}</div>
-<div class="row" style="margin-top:6px">
-${!isHome?`<button class="btn btn-sm" onclick="toggleRent(${p.id})">${p.rented?'Снять':'Сдать'}</button>`:''}
-${!isHome?`<button class="btn btn-sm btn-outline" onclick="setResidence(${p.id})">Переехать</button>`:''}
-</div></div>`;
-});
-c+=`<h3>⛏️ Фермы</h3>`;
-if(player.properties.filter(p=>p.city===player.city).length===0){c+=`<div class="card sub">Нужно жильё здесь.</div>`;}
-else{
-for(const[k,t]of Object.entries(MINING_FARMS)){
-c+=`<div class="card"><div class="val">${t.emoji} ${t.name}</div><div class="sub">+${t.betDay} BET, +${t.strDay} STR/день</div><div class="row" style="justify-content:space-between;margin-top:6px"><div class="val">${fmt(t.price)}</div><button class="btn btn-sm btn-warning" onclick="buyFarm('${k}')">Купить</button></div></div>`;
-}
-}
-if(player.farms.length>0){
-c+=`<h3>Мои фермы</h3>`;
-player.farms.forEach(f=>{const t=MINING_FARMS[f.type];c+=`<div class="card card2 sub">${t.emoji} ${t.name} · 📍 ${f.city}</div>`;});
-}
-}
-
-else if(player.currentTab==='quests'){
-c+=`<h2>📋 Задания дня</h2><button class="btn btn-outline btn-sm" onclick="switchTab('more')">← Назад</button>`;
-DAILY_QUESTS.forEach(q=>{
-const done=player.questsDone[q.id];
-const canDo=q.check()&&!done;
-c+=`<div class="card"><div class="val">${q.text}</div><div class="sub">${q.xp} XP · ${fmt(q.money)}</div>${done?'<div class="tag tg" style="margin-top:6px">✅ Готово</div>':`<button class="btn btn-sm ${canDo?'btn-success':''}" style="margin-top:6px" onclick="claimQuest('${q.id}')" ${!canDo?'disabled':''}>${canDo?'Забрать':'Не выполнено'}</button>`}</div>`;
-});
-}
-
-else if(player.currentTab==='stats'){
-c+=`<h2>📊 Статистика</h2><button class="btn btn-outline btn-sm" onclick="switchTab('more')">← Назад</button>`;
-c+=`<h3>📈 За всё время</h3><div class="card">
-<div class="sub">Время: ${fmtTime(player.statsTotal.timePlayed||0)}</div>
-<div class="sub">Заработано: ${fmt(player.statsTotal.moneyEarned||0)}</div>
-<div class="sub">Уровень: ${player.level} · XP ${player.xp}</div>
-<div class="sub">Кейсов открыто: ${player.statsTotal.casesOpened||0}</div>
-</div>
-<h3>⏱️ За сеанс</h3><div class="card">
-<div class="sub">Время: ${fmtTime(player.statsSession.timePlayed||0)}</div>
-<div class="sub">Заработано: ${fmt(player.statsSession.moneyEarned)}</div>
-<div class="sub">Куплено/продано: ${player.statsSession.carsBought}/${player.statsSession.carsSold}</div>
-<div class="sub">Побед: ${player.statsSession.racesWon}</div>
-</div>
-<h3>🏆 Достижения</h3>`;
-ACHIEVEMENTS.forEach(a=>{
-const done=player.achievements[a.id];
-c+=`<div class="achCard ${done?'done':''}">
-<div class="achIcon">${a.icon}</div>
-<div style="flex:1"><div class="val" style="${done?'color:var(--gold)':''}">${a.name}</div><div class="sub">${a.desc}</div></div>
-${done?'<div class="tg" style="font-size:20px">✅</div>':''}
-</div>`;
-});
-}
-
-else if(player.currentTab==='travel'){
-c+=`<h2>🚙 Города</h2><button class="btn btn-outline btn-sm" onclick="switchTab('more')">← Назад</button>`;
-for(const city in CITIES){
-const info=CITIES[city];
-const here=city===player.city;
-c+=`<div class="card"><div class="row" style="justify-content:space-between"><div class="val">${city} ${here?'📍':''}</div></div><div class="sub">${info.desc} · Бензин: ${fmt(info.fuel)}</div>${!here?`<button class="btn btn-sm" style="margin-top:6px" onclick="travel('${city}')">Поехали</button>`:''}</div>`;
-}
-}
-
-else if(player.currentTab==='settings'){
-c+=`<h2>⚙️ Настройки</h2><button class="btn btn-outline btn-sm" onclick="switchTab('more')">← Назад</button>
-<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div class="val">Тема</div><button class="btn btn-sm" style="width:auto" onclick="toggleTheme()">${player.theme==='dark'?'Тёмная':'Светлая'}</button></div></div>
-<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div class="val">Звуки</div><button class="btn btn-sm" style="width:auto" onclick="toggleSound()">${player.sound?'Вкл':'Выкл'}</button></div></div>
-<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div class="val">Музыка</div><button class="btn btn-sm" style="width:auto" onclick="toggleMusic()">${player.music?'Вкл':'Выкл'}</button></div></div>
-<h3>🖼️ Обои (20 вариантов)</h3>
-<div class="grid3" style="margin-bottom:10px;max-height:200px;overflow-y:auto;padding-right:4px">`;
-for(let i=0;i<20;i++){
-const selected=(player.wallpaper==i.toString());
-c+=`<button class="btn btn-sm ${selected?'btn-success':'btn-outline'}" onclick="setWallpaper('${i}')" style="height:40px;padding:0;font-size:12px">
-${i+1}
-</button>`;
-}
-c+=`</div>
-<button class="btn btn-outline" style="margin-top:16px;border-color:var(--danger);color:var(--danger)" onclick="openDev()">👨‍💻 Меню разработчика</button>`;
-}
-
-c+='</div>';
-app.innerHTML=c;
-
-// Update bottom nav indicator
-const navMap={menu:'menu',shop:'shop',bazar:'shop',garage:'garage',games:'games',more:'more',realestate:'more',quests:'more',stats:'more',travel:'more',settings:'more',crypto:'more',auction:'more',mersgram:'more',cases:'more',merstube:'more',drive:'more'};
-const navKey=navMap[player.currentTab]||'menu';
-const activeBtn=document.getElementById('nav-'+navKey);
-if(activeBtn){
-const idx=Array.from(activeBtn.parentNode.querySelectorAll('.nav-btn')).indexOf(activeBtn);
-document.getElementById('navIndicator').style.transform=`translateX(${idx*100}%)`;
-document.getElementById('navPill').style.transform=`translateX(${idx*100}%)`;
-}
-}
-
-function toggleTheme(){player.theme=player.theme==='dark'?'light':'dark';document.body.setAttribute('data-theme',player.theme);save();render()}
-function toggleSound(){player.sound=!player.sound;save();render();if(player.sound)sfx('click')}
-
-function switchTab(tab){
-sfx('click');player.currentTab=tab;
-document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-const navMap={menu:'menu',shop:'shop',bazar:'shop',garage:'garage',games:'games',more:'more',realestate:'more',quests:'more',stats:'more',travel:'more',settings:'more',crypto:'more',auction:'more',mersgram:'more',cases:'more',merstube:'more',drive:'more'};
-const navKey=navMap[tab]||'menu';
-document.getElementById('nav-'+navKey).classList.add('active');
-
-if((tab==='shop'||tab==='bazar')&&(!market.length||!bazar.length))generateMarket();
-if(tab==='auction'&&!auctionState.lot)generateAuctionLot();
-save();render();
-}
-
-// DEV
-function openDev(){
-askInput('Пароль:',(p)=>{
-if(p!=='admin2026'){toast('Неверно',true);return}
-closeModal('mInput');
-const btn=document.getElementById('alertBtn');
-btn.innerText='Закрыть';btn.onclick=()=>closeModal('mAlert');
-document.getElementById('alertContent').innerHTML=`
-<h3 style="color:var(--danger)">👨‍💻 Разработчик</h3>
-<h3>💰 Деньги и Ресурсы</h3>
-<div class="grid2">
-<button class="btn btn-sm" onclick="devAdd('money',100000)">+100к</button>
-<button class="btn btn-sm" onclick="devAdd('money',1000000)">+1M</button>
-<button class="btn btn-sm" onclick="devAdd('bet',1000)">+1000 BET</button>
-<button class="btn btn-sm btn-success" onclick="devAdd('xp',10000)">+10000 XP</button>
-</div>
-<h3>⏱ Время и Погода</h3>
-<div class="grid3">
-<button class="btn btn-sm" onclick="player.hour=22;render();toast('22:00')">22:00</button>
-<button class="btn btn-sm" onclick="player.day++;render();toast('День +1')">День +1</button>
-<button class="btn btn-sm" onclick="player.lastDailyCase=0;player.lastSlotSpin=0;save();render();toast('КД сброшены')">Сброс КД</button>
-</div>
-<div class="grid3" style="margin-top:6px">
-<button class="btn btn-sm" onclick="toast('Солнечно ☀️')">☀️</button>
-<button class="btn btn-sm" onclick="toast('Дождь 🌧️ (+ДТП)')">🌧️</button>
-<button class="btn btn-sm" onclick="toast('Снег ❄️ (+ДТП)')">❄️</button>
-</div>
-<h3>⚙️ Прочее</h3>
-<div class="grid2">
-<button class="btn btn-sm" onclick="player.cars=[];render();toast('Очистить')">Очистить гараж</button>
-<button class="btn btn-sm" onclick="player.marketDiscount=0.1;generateMarket();render();toast('-90%')">Скидка 90%</button>
-</div>
-<button class="btn btn-danger btn-sm" style="margin-top:10px" onclick="if(confirm('Сброс?')){localStorage.clear();location.reload()}">ПОЛНЫЙ СБРОС</button>
-`;
-openModal('mAlert');
-},true);
-}
-function devAdd(t,n){
-if(t==='money')addMoney(n);
-if(t==='bet')player.bet+=n;
-if(t==='xp'){giveXP(n);return}
-save();render();toast(`+${n}`);
-}
-
-// INIT
-function initGame(){
-initPattern();load();startClock();
-setInterval(auctionTick,500);
-updateClockDisplay();
-if(!player.sigValue){
-document.getElementById('app').innerHTML=`<div style="text-align:center;margin-top:100px"><h2 style="font-size:30px;color:#fff;text-shadow:0 2px 10px #000">AUTO-CRYPTO</h2><p class="sub" style="margin-bottom:20px;color:#aaa">Симулятор перекупа v16</p><button class="btn btn-neon" onclick="newProfile()">Создать профиль</button></div>`;
-document.querySelector('.nav').style.display='none';
-}else{
-document.querySelector('.nav').style.display='flex';
-render();
-}
-}
-
-function newProfile(){
-askInput('Ваше имя:',(name)=>{
-if(!name)name='Игрок';
-player.name=name;
-setTimeout(()=>{
-askInput('Тип подписи (1-Графика, 2-PIN, 3-Текст):',(typeStr)=>{
-const type=parseInt(typeStr);
-if(![1,2,3].includes(type)){player.sigType='graphic';}
-else player.sigType=type===1?'graphic':(type===2?'pin':'text');
-askSignature('Придумайте подпись',(val)=>{
-player.sigValue=val;
-player.properties.push({id:Date.now(),type:'коммуналка',city:player.city,rented:false});
-player.residenceId=player.properties[0].id;
-player.currentTab='menu';
-generateMarket();
-saveNow();
-document.querySelector('.nav').style.display='flex';
-render();toast('Добро пожаловать!');
-});
-});
-},300);
-});
-}
-
-window.onload=initGame;
-</script>
-</body>
-</html>
+c+=`<div class="card card2"><div class="row" style="justify-content:space-between"><div class="val">${t.emoji} ${t.name}</div>${isHome?'<span class="tag">🏠 Дом</span>':(p.rented?'<span class="tag" style="color:var(--success)">💰</span>':'<span class="tag">Свободно</span>')}</div><div class="sub">📍 ${p.city} · ${t.rent>0?fmt(t.rent)+'/день':
